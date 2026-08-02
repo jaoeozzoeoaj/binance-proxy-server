@@ -9,17 +9,29 @@ app.use('/api', async (req, res) => {
   try {
     const targetUrl = `https://api.binance.com${req.url}`;
     
-    const response = await fetch(targetUrl, {
-      method: req.method,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-        'Content-Type': 'application/json',
-        ...(req.headers['x-mbx-apikey'] ? { 'X-MBX-APIKEY': req.headers['x-mbx-apikey'] } : {})
-      },
-      ...(['POST', 'PUT'].includes(req.method) ? { body: JSON.stringify(req.body) } : {})
-    });
+    const headers = {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      'Accept': 'application/json',
+      'Accept-Language': 'en-US,en;q=0.9',
+      'Cache-Control': 'no-cache'
+    };
 
+    if (req.headers['x-mbx-apikey']) {
+      headers['X-MBX-APIKEY'] = req.headers['x-mbx-apikey'];
+    }
+
+    const fetchOptions = {
+      method: req.method,
+      headers: headers
+    };
+
+    if (['POST', 'PUT'].includes(req.method)) {
+      fetchOptions.body = JSON.stringify(req.body);
+    }
+
+    const response = await fetch(targetUrl, fetchOptions);
     const text = await response.text();
+    
     let data;
     try {
       data = JSON.parse(text);
